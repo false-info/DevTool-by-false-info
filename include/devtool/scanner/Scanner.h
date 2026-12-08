@@ -1,49 +1,40 @@
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
+#include <filesystem>
 #include <string>
+#include <vector>
 
 namespace devtool
 {
 
-enum class Severity
+struct SourceFile
 {
-    Info,
-    Warning,
-    Critical
+    std::filesystem::path path;
+
+    std::vector<std::string> lines;
 };
 
-struct Finding
+class Scanner
 {
-    std::string ruleID;
+public:
 
-    Severity severity = Severity::Warning;
+    std::vector<SourceFile> scan(
+        const std::filesystem::path& directory
+    ) const;
 
-    std::string file;
+private:
 
-    std::size_t line = 0;
+    bool isSourceFile(
+        const std::filesystem::path& path
+    ) const;
 
-    std::string title;
+    bool shouldSkip(
+        const std::filesystem::path& path
+    ) const;
 
-    std::string description;
-
-    std::string suggestion;
-};
-
-struct BenchmarkResult
-{
-    std::string name;
-
-    double averageMs = 0.0;
-
-    double medianMs = 0.0;
-
-    double minimumMs = 0.0;
-
-    double maximumMs = 0.0;
-
-    std::uint64_t iterations = 0;
+    SourceFile readFile(
+        const std::filesystem::path& path
+    ) const;
 };
 
 }
